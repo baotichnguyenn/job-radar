@@ -8,6 +8,16 @@ market keeps asking for.
 **Status: build step 1 of 5 done.** The vault contract, the checker and the
 secrets setup exist. Nothing runs on a schedule yet.
 
+## Demo (concept)
+
+![job-radar concept: inputs, daily dataflow, one scored job, and the 9pm email](docs/demo/job-radar-concept.gif)
+
+> **Concept preview with sample data.** It shows the planned dataflow, inputs and
+> output. Company names are placeholders and the numbers are made up. It will be
+> replaced with a recording of a real run after build step 5.
+> Full quality: [docs/demo/job-radar-concept.mp4](docs/demo/job-radar-concept.mp4) ·
+> regenerate with `python docs/demo/render_concept.py`.
+
 ---
 
 ## How it works
