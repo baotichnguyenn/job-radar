@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/baotichnguyenn/job-radar/schema/vault-note.schema.json",
+  "title": "Vault note frontmatter — job-radar contract v1",
+  "description": "Rules for the YAML frontmatter of every vault note that has a `type`. Notes without `type` are ignored by the scorer. Extra keys (tags, aliases, cssclasses, ...) are allowed. See docs/VAULT_GUIDE.md.",
+  "type": "object",
+  "required": ["type"],
+  "properties": {
+    "type": {
+      "enum": ["profile", "experience", "project", "course", "achievement", "learning", "skill"]
+    },
+    "schema_version": { "const": 1 },
+
+    "skills_deep":    { "$ref": "#/$defs/skillList" },
+    "skills_shipped": { "$ref": "#/$defs/skillList" },
+    "skills_built":   { "$ref": "#/$defs/skillList" },
+    "skills_studied": { "$ref": "#/$defs/skillList" },
+    "skills_target":  { "$ref": "#/$defs/skillList" },
+
+    "start": { "$ref": "#/$defs/month" },
+    "end":   { "anyOf": [ { "$ref": "#/$defs/month" }, { "const": "present" } ] },
+    "evidence": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^https?://" }
+    },
+    "metrics": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 3 }
+    },
+
+    "name": { "type": "string", "minLength": 1 },
+    "university": { "type": "string" },
+    "degree": { "type": "string" },
+    "majors": { "type": "array", "items": { "type": "string" } },
+    "wam": { "type": "number", "minimum": 0, "maximum": 100 },
+    "expected_graduation": { "$ref": "#/$defs/month" },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["AU", "SG", "HK", "NZ", "VN", "US", "UK", "REMOTE"] }
+    },
+    "work_rights": { "type": "array", "items": { "type": "string" } },
+    "availability": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+
+    "org": { "type": "string", "minLength": 1 },
+    "role": { "type": "string", "minLength": 1 },
+    "location": { "type": "string" },
+    "employment": {
+      "enum": ["internship", "full_time", "part_time", "contract", "research", "club", "volunteer"]
+    },
+
+    "status": { "type": "string" },
+    "repo": { "type": "string", "pattern": "^https?://" },
+    "demo": { "type": "string", "pattern": "^https?://" },
+
+    "code": { "type": "string" },
+    "term": { "type": "string", "pattern": "^\\d{4}(S1|S2|T1|T2|T3|Summer|Winter)$" },
+    "mark": { "type": "number", "minimum": 0, "maximum": 100 },
+    "grade": { "enum": ["HD", "DI", "CR", "PS", "FA", "SAT", "A+", "A", "A-", "B+", "B", "B-", "C"] },
+
+    "kind": { "enum": ["competition", "award", "scholarship", "certification", "rating", "publication", "other"] },
+    "date": { "$ref": "#/$defs/month" },
+    "result": { "type": "string", "minLength": 1 },
+
+    "target_date": { "$ref": "#/$defs/month" },
+
+    "category": {
+      "enum": ["language", "framework", "library", "infra", "data", "ml", "math", "systems", "tool", "domain", "practice"]
+    },
+    "aliases": {
+      "anyOf": [
+        { "type": "array", "items": { "type": "string" } },
+        { "type": "string" }
+      ]
+    }
+  },
+
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "profile" } } },
+      "then": { "required": ["name", "university", "degree", "expected_graduation", "regions", "availability"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "experience" } } },
+      "then": { "required": ["org", "role", "employment", "start", "end"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "project" } } },
+      "then": {
+        "required": ["status", "start"],
+        "properties": { "status": { "enum": ["idea", "building", "shipped", "archived"] } }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "course" } } },
+      "then": { "required": ["code", "name", "term"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "achievement" } } },
+      "then": { "required": ["kind", "date", "result"] }
+    },
+    {
+      "if": { "properties": { "type": { "const": "learning" } } },
+      "then": {
+        "required": ["skills_target", "status", "target_date"],
+        "properties": {
+          "status": { "enum": ["active", "paused", "done"] },
+          "skills_target": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "skill" } } },
+      "then": { "required": ["category"] }
+    }
+  ],
+
+  "$defs": {
+    "month": {
+      "type": "string",
+      "pattern": "^\\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$",
+      "description": "YYYY-MM, or YYYY-MM-DD"
+    },
+    "skillList": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Skill names. Each must match a skill note's file name or one of its aliases. Obsidian links like \"[[Python]]\" are fine."
+    }
+  }
+}
